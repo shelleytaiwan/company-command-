@@ -18,22 +18,33 @@
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   body { font-family:'Noto Sans TC','Noto Sans SC',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:16px 16px 12px; overflow-x:hidden; display:flex; flex-direction:column; }
 
-  .header-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
+  .header-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:10px; }
   h1 { font-size:30px; font-weight:900; color:var(--teal-dark); text-align:center; flex:1; }
   .controls-group { display:flex; align-items:center; gap:8px; }
   .lang-toggle { display:inline-flex; background:white; border:2px solid var(--border); border-radius:8px; padding:3px; gap:4px; }
-  .lang-btn { border:none; background:transparent; padding:6px 12px; font-size:16px; font-weight:700; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .lang-btn { border:none; background:transparent; padding:6px 12px; font-size:16px; font-weight:700; border-radius:6px; cursor:pointer; font-family:inherit; color:var(--text); }
   .lang-btn.active { background:var(--teal); color:white; }
   .size-btn { border:2px solid var(--border); background:white; padding:6px 12px; font-size:16px; font-weight:700; border-radius:8px; cursor:pointer; font-family:inherit; }
 
+  .sub { color:var(--muted); font-size:14.5px; text-align:center; max-width:680px; margin:0 auto 14px; line-height:1.6; }
+
+  /* mode toggle */
+  .mode-toggle { display:flex; gap:4px; background:white; border:2px solid var(--border); border-radius:999px; padding:4px; box-shadow:0 2px 6px rgba(0,0,0,0.06); align-self:center; margin:0 auto 14px; }
+  .mode-btn { border:none; background:transparent; font-family:inherit; font-weight:800; font-size:15px; padding:9px 20px; border-radius:999px; cursor:pointer; color:var(--muted); }
+  .mode-btn.active { background:var(--purple); color:#fff; }
+
+  /* scenario banner */
+  .scenario-banner { background:var(--teal-light); border-left:5px solid var(--teal); border-radius:12px; padding:14px 16px; display:none; gap:12px; align-items:center; justify-content:space-between; box-shadow:0 2px 6px rgba(0,0,0,0.06); margin-bottom:14px; }
+  .scenario-banner.show { display:flex; flex-wrap:wrap; }
+  .scenario-text { color:var(--teal-dark); font-weight:800; font-size:16px; line-height:1.7; flex:1 1 340px; }
+  .scenario-controls { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+  .btn-redraw { border:2px solid var(--teal); background:white; color:var(--teal-dark); font-family:inherit; font-weight:800; font-size:14px; padding:8px 14px; border-radius:8px; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+  .btn-redraw:active { transform:scale(0.97); }
+
   /* 7-col grid */
   .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:9px; margin-bottom:16px; flex:1 1 auto; }
-  @media (max-width: 900px) {
-    .grid { grid-template-columns:repeat(4,1fr); }
-  }
-  @media (max-width: 550px) {
-    .grid { grid-template-columns:repeat(2,1fr); }
-  }
+  @media (max-width: 900px) { .grid { grid-template-columns:repeat(4,1fr); } }
+  @media (max-width: 550px) { .grid { grid-template-columns:repeat(2,1fr); } }
 
   .col { border-radius:12px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.06); display:flex; flex-direction:column; }
   .col-header { padding:10px 4px; font-size:17px; font-weight:900; text-align:center; }
@@ -41,6 +52,7 @@
 
   .col7-top, .col7-bot { padding:8px; display:flex; flex-direction:column; gap:8px; }
   .col7-divider { height:3px; background:var(--amber); margin:2px 4px; border-radius:2px; }
+  .subcol-label { font-size:11px; font-weight:800; color:var(--muted); padding:0 4px; letter-spacing:.02em; }
 
   .c1{background:var(--teal-light);border:2px solid var(--teal-border);}
   .c1 .col-header{background:var(--teal-border);color:var(--teal-dark);}
@@ -68,111 +80,70 @@
 
   .c7{background:var(--amber-light);border:2px solid var(--amber);}
   .c7 .col-header{background:var(--amber);color:var(--amber-dark);}
-  .c7 .chip{border-color:var(--amber);color:var(--amber-dark);}
-  .c7 .chip-dir{border-color:var(--purple-border);color:var(--purple-dark);background:var(--purple-light);}
-  .c7 .chip-who{border-color:var(--teal-border);color:var(--teal-dark);background:var(--teal-light);}
+  .c7 .chip-dir{border-color:var(--purple-border);color:var(--purple-dark);background:white;}
+  .c7 .chip-who{border-color:var(--teal-border);color:var(--teal-dark);background:white;}
+  .c7 .chip-ba{border-color:var(--teal-border);color:var(--red);background:white;font-size:20px;}
 
   .chip {
     background:white; border:2px solid; border-radius:8px;
     padding:11px 6px; font-size:18px; font-weight:800;
     text-align:center; cursor:pointer;
-    transition:transform 0.1s, opacity 0.15s;
+    transition:transform 0.1s;
     user-select:none; line-height:1.3; word-break:keep-all;
   }
   .chip:hover{transform:scale(1.03);}
-  .chip.selected{opacity:0.3; transform:scale(0.96);}
+  .chip:active{transform:scale(0.96);}
 
   /* Large font mode for elderly */
   body.font-xl .chip { font-size:21px; padding:13px 6px; font-weight:900; }
   body.font-xl .col-header { font-size:19px; }
   body.font-xl .sentence-chip { font-size:26px; padding:12px 18px; }
+  body.font-xl .panel { font-size:17px; }
+  body.font-xl .scenario-text { font-size:18px; }
 
   /* Formula bar */
-  .formula-section {
-    background:white; border-radius:12px;
-    padding:14px 18px; box-shadow:0 2px 8px rgba(0,0,0,0.06);
-    margin-bottom:14px; width:100%; border:1.5px solid var(--border);
-    overflow-x:auto;
-  }
-  .formula-row {
-    display:flex; align-items:center; justify-content:center;
-    gap:8px; min-width:760px;
-  }
-  .f-box {
-    border-radius:8px; padding:10px 14px;
-    font-size:17px; font-weight:800;
-    white-space:nowrap; flex-shrink:0;
-  }
+  .formula-section { background:white; border-radius:12px; padding:14px 18px; box-shadow:0 2px 8px rgba(0,0,0,0.06); margin-bottom:14px; width:100%; border:1.5px solid var(--border); overflow-x:auto; }
+  .formula-row { display:flex; align-items:center; justify-content:center; gap:8px; min-width:760px; }
+  .f-box { border-radius:8px; padding:10px 14px; font-size:17px; font-weight:800; white-space:nowrap; flex-shrink:0; }
   .f-arrow { color:var(--muted); font-size:18px; flex-shrink:0; font-weight:bold; }
   .f-v-wrap { display:flex; flex-direction:column; align-items:center; gap:3px; flex-shrink:0; }
   .f-v-boxes { display:flex; gap:6px; align-items:center; }
-  .f-v {
-    background:var(--teal-light); border:2px solid var(--teal-border);
-    color:var(--teal-dark); padding:10px 15px; flex-shrink:0;
-    border-radius:8px; font-size:17px; font-weight:800;
-  }
-  .f-note {
-    font-size:14px; color:var(--red); font-weight:800;
-    text-decoration:underline; text-underline-offset:2px;
-    white-space:nowrap; flex-shrink:0;
-  }
+  .f-v { background:var(--teal-light); border:2px solid var(--teal-border); color:var(--teal-dark); padding:10px 15px; flex-shrink:0; border-radius:8px; font-size:17px; font-weight:800; }
+  .f-note { font-size:14px; color:var(--red); font-weight:800; text-decoration:underline; text-underline-offset:2px; white-space:nowrap; flex-shrink:0; }
   .f-branch { display:flex; flex-direction:column; gap:5px; }
   .f-dir { background:var(--purple-light); border:1.5px solid var(--purple-border); color:var(--purple-dark); font-size:15px; }
   .f-who { background:var(--teal-light); border:1.5px solid var(--teal-border); color:var(--teal-dark); font-size:15px; }
 
   /* Drop zone */
   .drop-section { background:white; border-radius:14px; padding:16px 18px; box-shadow:0 2px 8px rgba(0,0,0,0.06); border:1.5px solid var(--border); }
-  .drop-zone {
-    min-height:105px; border:2.5px dashed var(--border); border-radius:10px;
-    display:flex; flex-wrap:wrap; align-items:center;
-    gap:10px; padding:14px;
-    transition:border-color 0.2s, background 0.2s; margin-bottom:14px;
-    background:#FAF9F6;
-  }
+  .drop-zone { min-height:105px; border:2.5px dashed var(--border); border-radius:10px; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px; transition:border-color 0.2s, background 0.2s; margin-bottom:14px; background:#FAF9F6; }
   .drop-zone.drag-over { border-color:var(--teal); background:var(--teal-light); }
 
-  .sentence-chip {
-    display:inline-flex; align-items:center; gap:8px;
-    background:var(--teal-light); border:2px solid var(--teal-border);
-    border-radius:9px; padding:10px 16px;
-    font-size:24px; font-weight:900; color:var(--teal-dark);
-    cursor:grab; user-select:none; touch-action:none;
-    box-shadow:0 2px 5px rgba(0,0,0,0.08);
-  }
-  .sentence-chip.speaking {
-    background:#FEF3C7; border-color:var(--amber); color:var(--amber-dark); transform:scale(1.06);
-  }
-  .remove-btn {
-    width:22px; height:22px; border-radius:50%;
-    background:var(--teal-border); color:white;
-    font-size:13px; display:flex; align-items:center; justify-content:center;
-    cursor:pointer; flex-shrink:0; font-weight:900; line-height:1;
-  }
+  .sentence-chip { display:inline-flex; align-items:center; gap:8px; background:var(--teal-light); border:2px solid var(--teal-border); border-radius:9px; padding:10px 16px; font-size:24px; font-weight:900; color:var(--teal-dark); cursor:grab; user-select:none; touch-action:none; box-shadow:0 2px 5px rgba(0,0,0,0.08); }
+  .sentence-chip.speaking { background:#FEF3C7; border-color:var(--amber); color:var(--amber-dark); transform:scale(1.06); }
+  .remove-btn { width:22px; height:22px; border-radius:50%; background:var(--teal-border); color:white; font-size:13px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; font-weight:900; line-height:1; }
   .remove-btn:hover { background:var(--red); }
-  .btn-row { display:flex; gap:12px; }
-  .btn {
-    flex:1; padding:16px; border-radius:10px; border:none;
-    font-family:inherit; font-size:20px;
-    font-weight:900; cursor:pointer; transition:transform 0.1s;
-    box-shadow:0 2px 4px rgba(0,0,0,0.08);
-  }
+  .btn-row { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { flex:1 1 auto; padding:16px; border-radius:10px; border:none; font-family:inherit; font-size:19px; font-weight:900; cursor:pointer; transition:transform 0.1s; box-shadow:0 2px 4px rgba(0,0,0,0.08); min-width:120px; }
   .btn:active{transform:scale(0.97);}
-  .btn-reset { background:var(--bg); border:2px solid var(--border); color:var(--text); }
-  .btn-check { background:var(--teal); color:white; }
-  .result-msg { text-align:center; font-size:22px; font-weight:900; margin-top:12px; min-height:28px; }
-  .result-msg.good{color:var(--teal);}
-  .result-msg.bad{color:var(--red);}
+  .btn-reset { background:var(--bg); border:2px solid var(--border); color:var(--text); flex:0 0 auto; }
+  .btn-speak { background:white; border:2px solid var(--teal); color:var(--teal-dark); flex:0 0 auto; }
+  .btn-check { background:var(--teal); color:white; flex:1 1 180px; }
+
+  .panel { border-radius:10px; padding:12px 16px; font-size:16px; font-weight:600; line-height:1.7; display:none; margin-top:12px; }
+  .panel.show { display:block; }
+  .panel-meaning { background:var(--purple-light); color:var(--purple-dark); }
+  .panel-good { background:var(--teal-light); color:var(--teal-dark); font-weight:900; }
+  .panel-bad { background:var(--coral-light); color:var(--red); font-weight:900; }
 
   footer { text-align:center; font-size:15px; color:var(--muted); font-weight:700; margin-top:14px; margin-bottom:4px; }
 
-  #drag-ghost {
-    position:fixed; pointer-events:none; z-index:9999;
-    background:var(--teal-light); border:2px solid var(--teal);
-    border-radius:10px; padding:10px 16px;
-    font-size:22px; font-weight:900;
-    color:var(--teal-dark); box-shadow:0 8px 24px rgba(0,0,0,0.25);
-    display:none; white-space:nowrap;
-  }
+  #drag-ghost { position:fixed; pointer-events:none; z-index:9999; background:var(--teal-light); border:2px solid var(--teal); border-radius:10px; padding:10px 16px; font-size:22px; font-weight:900; color:var(--teal-dark); box-shadow:0 8px 24px rgba(0,0,0,0.25); display:none; white-space:nowrap; }
+
+  /* 新增：給誰下方「把」字框樣式 */
+  .c7 .ba-divider { height:3px; background:var(--amber); margin:2px 4px; border-radius:2px; }
+  .c7 .ba-slot { display:flex; flex-direction:column; padding:8px; }
+  .c7 .ba-slot .chip-ba { font-size:20px; }
 </style>
 </head>
 <body>
@@ -189,6 +160,24 @@
   </div>
 </div>
 
+<p class="sub" id="subText">組出「請同事幫忙處理東西」的句子。自由組合可以看系統怎麼解讀你的句意；情境挑戰會用外語出任務，看你能不能排出合邏輯的中文句子。</p>
+
+<div class="mode-toggle">
+  <button class="mode-btn active" id="modeFreeBtn" onclick="setMode('free')">自由組合</button>
+  <button class="mode-btn" id="modeScenarioBtn" onclick="setMode('scenario')">情境挑戰</button>
+</div>
+
+<div class="scenario-banner" id="scenarioBanner">
+  <div class="scenario-text" id="scenarioText"></div>
+  <div class="scenario-controls">
+    <div class="lang-toggle">
+      <button class="lang-btn" id="langEnBtn" onclick="setPromptLang('en')">EN</button>
+      <button class="lang-btn active" id="langJaBtn" onclick="setPromptLang('ja')">日本語</button>
+    </div>
+    <button class="btn-redraw" onclick="drawScenario()">🎲 換一題</button>
+  </div>
+</div>
+
 <div class="grid" id="wordGrid"></div>
 
 <!-- Formula bar -->
@@ -199,24 +188,21 @@
     <span class="f-box" style="background:var(--coral-light);border:2px solid var(--coral);color:var(--coral-dark);" id="fPolite1">禮貌用語</span>
     <span class="f-arrow">—</span>
     <span class="f-box" style="background:var(--amber-light);border:2px solid var(--amber);color:var(--amber-dark);" id="fItem">東西</span>
-    <span class="f-arrow">—</span>
-    <span class="f-box" style="background:var(--coral-light);border:2px solid var(--coral);color:var(--coral-dark);" id="fPolite2">禮貌用語</span>
     <span class="f-arrow">→</span>
     <div class="f-v-wrap">
       <div class="f-v-boxes">
-        <span class="f-v">V1</span>
+        <span class="f-v" id="fv1">V1(去/到地點)</span>
         <span class="f-arrow" style="font-size:14px;">—</span>
-        <span class="f-v">V2</span>
+        <span class="f-v" id="fv2">V2(動詞)</span>
         <span class="f-arrow" style="font-size:14px;">—</span>
-        <span class="f-v">V3</span>
-        <span style="font-size:16px;color:var(--teal-dark);font-weight:900;flex-shrink:0;">···</span>
+        <span class="f-v" id="fv3">V3(方向)</span>
       </div>
       <span class="f-note" id="fNote">動作詞組注意時間順序！</span>
     </div>
     <span class="f-arrow">→</span>
     <div class="f-branch">
-      <span class="f-box f-dir" id="fDir">方向：來／去／上來／下去</span>
       <span class="f-box f-who" id="fTarget">給誰</span>
+      <span class="f-box f-dir" id="fSuffix">句尾禮貌用語只能放最後</span>
     </div>
   </div>
 </div>
@@ -226,9 +212,11 @@
   <div class="drop-zone" id="dropZone"></div>
   <div class="btn-row">
     <button class="btn btn-reset" id="btnReset" onclick="resetAll()">🔄 重置</button>
-    <button class="btn btn-check" id="btnRead" onclick="readSentence()">📢 唸出來</button>
+    <button class="btn btn-speak" id="btnRead" onclick="readSentence()">🔊 唸出來</button>
+    <button class="btn btn-check" id="btnCheck" onclick="checkSentence()">✅ 檢查</button>
   </div>
-  <div class="result-msg" id="resultMsg"></div>
+  <div class="panel panel-meaning" id="meaningPanel"></div>
+  <div class="panel" id="resultPanel"></div>
 </div>
 
 <footer id="footerText">Shelleytaiwan 製作2026</footer>
@@ -236,179 +224,233 @@
 <div id="drag-ghost"></div>
 
 <script>
-let currentLang = 'tc';
+let currentLang = 'tc';   // tc / sc — which Chinese script is shown
+let promptLang = 'ja';    // en / ja — which language the scenario task is shown in
+let mode = 'free';        // free / scenario
 
-const groupsData = [
-  {
-    cls: "c1",
-    title: { tc: "① 叫人", sc: "① 叫人" },
-    type: "who",
-    words: [
-      { tc: "陳主任", sc: "陈主任" },
-      { tc: "王秘書", sc: "王秘书" },
-      { tc: "林小姐", sc: "林小姐" },
-      { tc: "黃老師", sc: "黄老师" },
-      { tc: "Linda",  sc: "Linda" },
-      { tc: "錢經理", sc: "钱经理" }
-    ]
+/* ---------- UI strings (bilingual) ---------- */
+const STR = {
+  tc: {
+    title:'公司指令和禮貌請求',
+    sub:'組出「請同事幫忙處理東西」的句子。自由組合可以看系統怎麼解讀你的句意；情境挑戰會用外語出任務，看你能不能排出合邏輯的中文句子。',
+    modeFree:'自由組合', modeScenario:'情境挑戰',
+    fWho:'叫人', fPolite:'禮貌用語', fItem:'東西',
+    fv1:'V1(去/到地點)', fv2:'V2(動詞)', fv3:'V3(方向)',
+    fNote:'動作詞組注意時間順序！', fTarget:'給誰', fSuffix:'句尾禮貌用語只能放最後',
+    btnReset:'🔄 重置', btnRead:'🔊 唸出來', btnCheck:'✅ 檢查', btnRedraw:'🎲 換一題',
+    footer:'Shelleytaiwan 製作2026',
+    empty:'還沒有排詞語喔！',
+    freeOk:'✓ 句子結構沒有問題（自由組合模式不檢查特定任務，只看邏輯結構）。',
+    scenarioOk:'✓ 完全符合這個情境的邏輯！',
+    missing:(list)=>`還少了：${list}。`,
+    needPolite:'這是「請求」，別忘了加一個禮貌用語（不好意思／麻煩你／請你幫我…）。',
+    suffixNotLast:'「好嗎？／嗎？」這類句尾用語要放在整句最後面喔！',
+    keyiNeedsMa:'「可以～」開頭的句子，最後要接「嗎？」，不是「好嗎？」喔。',
+    keyiMissingMa:'「可以～」開頭的句子，最後別忘了加「嗎？」。',
+    freeNeedBasic:'句子需要「叫人」「東西」「動詞」三類詞語，請再檢查一下。',
+    freeTargetBeforeVerb:'「給誰」通常要放在動詞後面，不能放在動詞前面喔。',
+    freeDirBeforeVerb:'方向詞（來／去／上來…）通常要放在動詞後面，不能放在動詞前面喔。',
+    baNeedsObject:'「把」後面必須接東西（例如「把電腦」），不能只有「把」一個字喔。',
+    baNoBareVerb:'「把」字句的動詞後面不能是空的！要加上方向（來／去）、對象（給誰）或地點，例如「把電腦還給我」「把電腦拿去樓上」。',
+    roleLabel:{ caller:'叫的人', item:'東西', time:'時間', politeFront:'禮貌用語', politeSuffix:'句尾用語', loc:'地點', verb:'動詞', dir:'方向', target:'對象', ba:'把' },
+    meanFetch:(place,item,verb,dir)=>`這句的意思：東西目前在「${place}」，你是要對方去那裡把「${item}」${verb}${dir}——也就是「把它帶回來」的方向。`,
+    meanDeliver:(item,verb,dir,place)=>`這句的意思：「${item}」現在在說話者這邊，要對方把它${verb}${dir}到「${place}」——也就是「送過去」的方向。`,
+    meanConfusing:'詞序不太符合常見用法，聽的人可能搞不清楚東西現在在哪裡、要移動到哪裡。試試看：地點放在動詞前面＝去那裡做什麼；東西放在動詞前面＝把它怎麼處理。',
+    meanTarget:(item,verb,target)=>`這句的意思：把「${item}」${verb}${target}。`,
+    meanDir:(item,verb,dir)=>`這句的意思：把「${item}」${verb}${dir}。`,
+    meanPlain:(item,verb)=>`這句的意思：把「${item}」${verb}一下。`,
+    hintFetch:'這是「取回」的情境：要先去地點、再拿東西、最後才是帶回來（方向要用「來」）。',
+    hintDeliver:'這是「送去」的情境：先講東西，再說怎麼處理（拿／帶／交），最後才是地點。',
+    hintTarget:'先講東西，動詞之後才接「給誰」；再檢查有沒有漏掉的詞語（例如時間）。'
   },
-  {
-    cls: "c2",
-    title: { tc: "② 東西", sc: "② 东西" },
-    type: "item",
-    words: [
-      { tc: "資料",   sc: "资料" },
-      { tc: "報表",   sc: "报表" },
-      { tc: "問卷",   sc: "问卷" },
-      { tc: "申請表", sc: "申请表" },
-      { tc: "報告",   sc: "报告" },
-      { tc: "平板",   sc: "平板" },
-      { tc: "筆",     sc: "笔" },
-      { tc: "電腦",   sc: "电脑" }
-    ]
-  },
-  {
-    cls: "c3",
-    title: { tc: "③ 時間", sc: "③ 时间" },
-    type: "time",
-    words: [
-      { tc: "明天",       sc: "明天" },
-      { tc: "明天早上",   sc: "明天早上" },
-      { tc: "下午",       sc: "下午" },
-      { tc: "下班後",     sc: "下班后" },
-      { tc: "明天上班前", sc: "明天上班前" },
-      { tc: "下星期一",   sc: "下星期一" },
-      { tc: "等一下",     sc: "等一下" }
-    ]
-  },
-  {
-    cls: "c4",
-    title: { tc: "④ 禮貌用語", sc: "④ 礼貌用语" },
-    type: "polite",
-    words: [
-      { tc: "請（你）",             sc: "请（你）" },
-      { tc: "不好意思",             sc: "不好意思" },
-      { tc: "麻煩你",               sc: "麻烦你" },
-      { tc: "請你幫我",             sc: "请你帮我" },
-      { tc: "麻煩你幫我",           sc: "麻烦你帮我" },
-      { tc: "請你幫我～，好嗎？",   sc: "请你帮我～，好吗？" },
-      { tc: "可以請你幫我～嗎？",   sc: "可以请你帮我～吗？" },
-      { tc: "可以麻煩你幫我～嗎？", sc: "可以麻烦你帮我～吗？" }
-    ]
-  },
-  {
-    cls: "c5",
-    title: { tc: "⑤ （去/到）地點", sc: "⑤ （去/到）地点" },
-    type: "location",
-    words: [
-      { tc: "辦公室", sc: "办公室" },
-      { tc: "樓上",   sc: "楼上" },
-      { tc: "隔壁",   sc: "隔壁" },
-      { tc: "２樓",   sc: "２楼" },
-      { tc: "秘書處", sc: "秘书处" },
-      { tc: "市政府", sc: "市政府" },
-      { tc: "經理室", sc: "经理室" },
-      { tc: "桌上",   sc: "桌上" }
-    ]
-  },
-  {
-    cls: "c6",
-    title: { tc: "⑥ 動詞", sc: "⑥ 动词" },
-    type: "verb",
-    words: [
-      { tc: "拿",   sc: "拿" },
-      { tc: "帶",   sc: "带" },
-      { tc: "叫",   sc: "叫" },
-      { tc: "交",   sc: "交" },
-      { tc: "找",   sc: "找" },
-      { tc: "收",   sc: "收" },
-      { tc: "放在", sc: "放在" }
-    ]
+  sc: {
+    title:'公司指令和礼貌请求',
+    sub:'组出「请同事帮忙处理东西」的句子。自由组合可以看系统怎么解读你的句意；情境挑战会用外语出任务，看你能不能排出合逻辑的中文句子。',
+    modeFree:'自由组合', modeScenario:'情境挑战',
+    fWho:'叫人', fPolite:'礼貌用语', fItem:'东西',
+    fv1:'V1(去/到地点)', fv2:'V2(动词)', fv3:'V3(方向)',
+    fNote:'动作词组注意时间顺序！', fTarget:'给谁', fSuffix:'句尾礼貌用语只能放最后',
+    btnReset:'🔄 重置', btnRead:'🔊 念出来', btnCheck:'✅ 检查', btnRedraw:'🎲 换一题',
+    footer:'Shelleytaiwan 制作2026',
+    empty:'还没有排词语喔！',
+    freeOk:'✓ 句子结构没有问题（自由组合模式不检查特定任务，只看逻辑结构）。',
+    scenarioOk:'✓ 完全符合这个情境的逻辑！',
+    missing:(list)=>`还少了：${list}。`,
+    needPolite:'这是「请求」，别忘了加一个礼貌用语（不好意思／麻烦你／请你帮我…）。',
+    suffixNotLast:'「好吗？／吗？」这类句尾用语要放在整句最后面喔！',
+    keyiNeedsMa:'「可以～」开头的句子，最后要接「吗？」，不是「好吗？」喔。',
+    keyiMissingMa:'「可以～」开头的句子，最后别忘了加「吗？」。',
+    freeNeedBasic:'句子需要「叫人」「东西」「动词」三类词语，请再检查一下。',
+    freeTargetBeforeVerb:'「给谁」通常要放在动词后面，不能放在动词前面喔。',
+    freeDirBeforeVerb:'方向词（来／去／上来…）通常要放在动词后面，不能放在动词前面喔。',
+    baNeedsObject:'「把」后面必须接东西（例如「把电脑」），不能只有「把」一个字喔。',
+    baNoBareVerb:'「把」字句的动词后面不能是空的！要加上方向（来／去）、对象（给谁）或地点，例如「把电脑还给我」「把电脑拿去楼上」。',
+    roleLabel:{ caller:'叫的人', item:'东西', time:'时间', politeFront:'礼貌用语', politeSuffix:'句尾用语', loc:'地点', verb:'动词', dir:'方向', target:'对象', ba:'把' },
+    meanFetch:(place,item,verb,dir)=>`这句的意思：东西目前在「${place}」，你是要对方去那里把「${item}」${verb}${dir}——也就是「把它带回来」的方向。`,
+    meanDeliver:(item,verb,dir,place)=>`这句的意思：「${item}」现在在说话者这边，要对方把它${verb}${dir}到「${place}」——也就是「送过去」的方向。`,
+    meanConfusing:'词序不太符合常见用法，听的人可能搞不清楚东西现在在哪里、要移动到哪里。试试看：地点放在动词前面＝去那里做什么；东西放在动词前面＝把它怎么处理。',
+    meanTarget:(item,verb,target)=>`这句的意思：把「${item}」${verb}${target}。`,
+    meanDir:(item,verb,dir)=>`这句的意思：把「${item}」${verb}${dir}。`,
+    meanPlain:(item,verb)=>`这句的意思：把「${item}」${verb}一下。`,
+    hintFetch:'这是「取回」的情境：要先去地点、再拿东西、最后才是带回来（方向要用「来」）。',
+    hintDeliver:'这是「送去」的情境：先讲东西，再说怎么处理（拿／带／交），最后才是地点。',
+    hintTarget:'先讲东西，动词之后才接「给谁」；再检查有没有漏掉的词语（例如时间）。'
   }
-];
-
-const col7Data = {
-  title: { tc: "⑦ 方向/對象", sc: "⑦ 方向/对象" },
-  dir: [
-    { tc: "來",   sc: "来" },
-    { tc: "去",   sc: "去" },
-    { tc: "上來", sc: "上来" },
-    { tc: "下去", sc: "下去" },
-    { tc: "桌上", sc: "桌上" },
-    { tc: "回家", sc: "回家" }
-  ],
-  who: [
-    { tc: "給陳主任", sc: "给陈主任" },
-    { tc: "給王秘書", sc: "给王秘书" },
-    { tc: "給林小姐", sc: "给林小姐" },
-    { tc: "給黃老師", sc: "给黄老师" },
-    { tc: "給錢經理", sc: "给钱经理" },
-    { tc: "給我",     sc: "给我" }
-  ]
 };
 
-let currentSentence = [];
+/* ---------- word bank data (bilingual tc/sc pairs) ---------- */
+const PLACES = [
+  {tc:'辦公室',sc:'办公室'},{tc:'樓上',sc:'楼上'},{tc:'隔壁',sc:'隔壁'},
+  {tc:'２樓',sc:'２楼'},{tc:'秘書處',sc:'秘书处'},{tc:'市政府',sc:'市政府'},{tc:'經理室',sc:'经理室'}
+];
+const LOC_WORDS = [
+  {tc:'去辦公室',sc:'去办公室'}, {tc:'到辦公室',sc:'到办公室'},
+  {tc:'去樓上',sc:'去楼上'}, {tc:'到樓上',sc:'到楼上'},
+  {tc:'去隔壁',sc:'去隔壁'}, {tc:'到隔壁',sc:'到隔壁'},
+  {tc:'去２樓',sc:'去２楼'}, {tc:'到２樓',sc:'到２楼'},
+  {tc:'去秘書處',sc:'去秘书处'}, {tc:'到秘書處',sc:'到秘书处'},
+  {tc:'去市政府',sc:'去市政府'}, {tc:'到市政府',sc:'到市政府'},
+  {tc:'去經理室',sc:'去经理室'}, {tc:'到經理室',sc:'到经理室'}
+];
+
+const columns = [
+  { role:'caller', cls:'c1', titleKey:'fWho', titleNum:'①',
+    words:[ {tc:'陳主任',sc:'陈主任'},{tc:'王秘書',sc:'王秘书'},{tc:'林小姐',sc:'林小姐'},{tc:'黃老師',sc:'黄老师'},{tc:'Linda',sc:'Linda'},{tc:'錢經理',sc:'钱经理'} ] },
+  { role:'item', cls:'c2', titleKey:'fItem', titleNum:'②',
+    words:[ {tc:'資料',sc:'资料'},{tc:'報表',sc:'报表'},{tc:'問卷',sc:'问卷'},{tc:'申請表',sc:'申请表'},{tc:'報告',sc:'报告'},{tc:'平板',sc:'平板'},{tc:'筆',sc:'笔'},{tc:'電腦',sc:'电脑'} ] },
+  { role:'time', cls:'c3', titleTC:'③ 時間', titleSC:'③ 时间',
+    words:[ {tc:'明天',sc:'明天'},{tc:'明天早上',sc:'明天早上'},{tc:'下午',sc:'下午'},{tc:'下班後',sc:'下班后'},{tc:'明天上班前',sc:'明天上班前'},{tc:'下星期一',sc:'下星期一'},{tc:'等一下',sc:'等一下'} ] },
+  { cls:'c4', titleTC:'④ 禮貌用語', titleSC:'④ 礼貌用语', split:true,
+    top:{ role:'politeFront', labelTC:'放前面／中間', labelSC:'放前面／中间',
+      words:[ {tc:'請（你）',sc:'请（你）'},{tc:'不好意思',sc:'不好意思'},{tc:'麻煩你',sc:'麻烦你'},{tc:'請你幫我',sc:'请你帮我'},{tc:'麻煩你幫我',sc:'麻烦你帮我'},{tc:'可以請你幫我',sc:'可以请你帮我'},{tc:'可以麻煩你幫我',sc:'可以麻烦你帮我'} ] },
+    bot:{ role:'politeSuffix', labelTC:'只能放最後', labelSC:'只能放最后',
+      words:[ {tc:'好嗎？',sc:'好吗？'}, {tc:'嗎？',sc:'吗？'} ] } },
+  { role:'loc', cls:'c5', titleTC:'⑤ 去/到＋地點', titleSC:'⑤ 去/到＋地点', scroll:true, words:LOC_WORDS },
+  { role:'verb', cls:'c6', titleTC:'⑥ 動詞', titleSC:'⑥ 动词',
+    words:[ {tc:'拿',sc:'拿'},{tc:'帶',sc:'带'},{tc:'叫',sc:'叫'},{tc:'交',sc:'交'},{tc:'找',sc:'找'},{tc:'收',sc:'收'},{tc:'放在',sc:'放在'},{tc:'借',sc:'借'},{tc:'還',sc:'还'} ] },
+  { cls:'c7', titleTC:'⑦ 方向/對象', titleSC:'⑦ 方向/对象', split:true, hasBa:true,
+    top:{ role:'dir', labelTC:'方向', labelSC:'方向',
+      words:[ {tc:'來',sc:'来'},{tc:'去',sc:'去'},{tc:'上來',sc:'上来'},{tc:'下去',sc:'下去'},{tc:'桌上',sc:'桌上'} ] },
+    bot:{ role:'target', labelTC:'給誰', labelSC:'给谁',
+      words:[ {tc:'給陳主任',sc:'给陈主任'},{tc:'給王秘書',sc:'给王秘书'},{tc:'給林小姐',sc:'给林小姐'},{tc:'給我',sc:'给我'} ] } }
+];
+
+/* ---------- scenarios (task given in EN/JA — the student produces the Chinese) ---------- */
+const scenarios = [
+  { en:'The report is in the manager\'s office. Ask <b>Ms. Lin</b> to go get it and bring it back to you.',
+    ja:'報告書は経理室にあります。<b>林さん</b>に、それを取りに行って持ってきてもらうよう頼んでください。',
+    need:{ caller:['林小姐'], item:['報表'], loc:['去經理室','到經理室'], verb:['拿','帶'], dir:['來'] },
+    order:[['loc','verb'],['verb','item'],['item','dir']], hintKey:'hintFetch' },
+  { en:'You\'re holding an application form. Ask <b>Secretary Wang</b> to take it to City Hall.',
+    ja:'申請書を今持っています。<b>王秘書</b>に、それを市役所へ持って行ってもらうよう頼んでください。',
+    need:{ caller:['王秘書'], item:['申請表'], loc:['去市政府','到市政府'], verb:['拿','帶','交'] },
+    order:[['item','verb'],['verb','loc']], hintKey:'hintDeliver' },
+  { en:'Ask <b>Linda</b> to hand in this report to Director Chen tomorrow.',
+    ja:'<b>リンダさん</b>に、明日この報告書を陳主任に渡してもらうよう頼んでください。',
+    need:{ caller:['Linda'], item:['報告'], verb:['交'], target:['給陳主任'], time:['明天'] },
+    order:[['item','verb'],['verb','target']], hintKey:'hintTarget' },
+  { en:'You left the tablet upstairs. Ask <b>Instructor Huang</b> to go get it and bring it back.',
+    ja:'タブレットを上の階に忘れました。<b>黄先生</b>に、それを取りに行って持ってきてもらうよう頼んでください。',
+    need:{ caller:['黃老師'], item:['平板'], loc:['去樓上','到樓上'], verb:['拿','帶'], dir:['來'] },
+    order:[['loc','verb'],['verb','item'],['item','dir']], hintKey:'hintFetch' },
+  { en:'Ask <b>Manager Chien</b> to take the computer to the Secretariat.',
+    ja:'<b>銭マネージャー</b>に、パソコンを秘書処へ持って行ってもらうよう頼んでください。',
+    need:{ caller:['錢經理'], item:['電腦'], loc:['去秘書處','到秘書處'], verb:['拿','帶'] },
+    order:[['item','verb'],['verb','loc']], hintKey:'hintDeliver' },
+  { en:'Ask <b>Ms. Lin</b> to collect the questionnaires and bring them to you.',
+    ja:'<b>林さん</b>に、アンケートを集めて私に渡してもらうよう頼んでください。',
+    need:{ caller:['林小姐'], item:['問卷'], verb:['收','拿'], target:['給我'] },
+    order:[['item','verb'],['verb','target']], hintKey:'hintTarget' },
+  { en:'Your pen is next door. Ask <b>Secretary Wang</b> to go get it and bring it back for you.',
+    ja:'ペンは隣にあります。<b>王秘書</b>に、それを取りに行って持ってきてもらうよう頼んでください。',
+    need:{ caller:['王秘書'], item:['筆'], loc:['去隔壁','到隔壁'], verb:['拿','帶'], dir:['來'] },
+    order:[['loc','verb'],['verb','item'],['item','dir']], hintKey:'hintFetch' },
+  { en:'Ask <b>Director Chen</b> to take the materials to the 2nd floor.',
+    ja:'<b>陳主任</b>に、資料を２階へ持って行ってもらうよう頼んでください。',
+    need:{ caller:['陳主任'], item:['資料'], loc:['去２樓','到２樓'], verb:['拿','帶'] },
+    order:[['item','verb'],['verb','loc']], hintKey:'hintDeliver' },
+  { en:'Ask <b>Linda</b> to prepare the report and hand it to Manager Chien this afternoon.',
+    ja:'<b>リンダさん</b>に、今日の午後この報告書を銭マネージャーに渡してもらうよう頼んでください。',
+    need:{ caller:['Linda'], item:['報告'], verb:['交'], target:['給錢經理'], time:['下午'] },
+    order:[['item','verb'],['verb','target']], hintKey:'hintTarget' },
+  { en:'The materials will be at City Hall. Ask <b>Secretary Wang</b> to go get them and bring them back next Monday.',
+    ja:'資料は来週月曜日に市役所にあります。<b>王秘書</b>に、それを取りに行って持ってきてもらうよう頼んでください。',
+    need:{ caller:['王秘書'], item:['資料'], loc:['去市政府','到市政府'], verb:['拿','帶'], dir:['來'], time:['下星期一'] },
+    order:[['loc','verb'],['verb','item'],['item','dir']], hintKey:'hintFetch' }
+];
+
+let currentSentence = [];   // array of {tc, sc, role}
+let currentScenario = null;
 let isSpeaking = false;
 
 const grid = document.getElementById('wordGrid');
 const dropZone = document.getElementById('dropZone');
 const ghost = document.getElementById('drag-ghost');
 
+/* ---------- rendering the word bank ---------- */
 function renderGrid() {
   grid.innerHTML = '';
-  groupsData.forEach(g => {
-    const col = document.createElement('div');
-    col.className = 'col ' + g.cls;
-    col.innerHTML = '<div class="col-header">' + g.title[currentLang] + '</div><div class="col-body"></div>';
-    const body = col.querySelector('.col-body');
-    g.words.forEach(w => {
-      body.appendChild(buildChip(w, g.type, g.cls));
-    });
-    grid.appendChild(col);
+  columns.forEach(col => {
+    const wrap = document.createElement('div');
+    wrap.className = 'col ' + col.cls;
+    const title = col.titleKey ? (col.titleNum + ' ' + STR[currentLang][col.titleKey]) : (currentLang==='tc' ? col.titleTC : col.titleSC);
+    if (!col.split) {
+      wrap.innerHTML = `<div class="col-header">${title}</div><div class="col-body"></div>`;
+      const body = wrap.querySelector('.col-body');
+      col.words.forEach(w => body.appendChild(buildChip(w, col.role)));
+    } else {
+      const topLabel = currentLang==='tc' ? col.top.labelTC : col.top.labelSC;
+      const botLabel = currentLang==='tc' ? col.bot.labelTC : col.bot.labelSC;
+      let inner = `<div class="col-header">${title}</div>
+        <div class="col-body">
+          <div class="subcol-label">${topLabel}</div>
+          <div class="col7-top"></div>
+          <div class="col7-divider"></div>
+          <div class="subcol-label">${botLabel}</div>
+          <div class="col7-bot"></div>`;
+      if (col.hasBa) {
+        inner += `<div class="ba-divider"></div><div class="ba-slot"></div>`;
+      }
+      inner += `</div>`;
+      wrap.innerHTML = inner;
+      const topEl = wrap.querySelector('.col7-top');
+      const botEl = wrap.querySelector('.col7-bot');
+      const extraCls = col.cls === 'c7' ? (col.top.role==='dir' ? 'chip-dir' : 'chip-who') : '';
+      const extraCls2 = col.cls === 'c7' ? (col.bot.role==='dir' ? 'chip-dir' : 'chip-who') : '';
+      col.top.words.forEach(w => topEl.appendChild(buildChip(w, col.top.role, extraCls)));
+      col.bot.words.forEach(w => botEl.appendChild(buildChip(w, col.bot.role, extraCls2)));
+      if (col.hasBa) {
+        const baSlot = wrap.querySelector('.ba-slot');
+        baSlot.appendChild(buildChip({tc:'把', sc:'把'}, 'ba', 'chip-ba'));
+      }
+    }
+    grid.appendChild(wrap);
   });
-
-  const col7el = document.createElement('div');
-  col7el.className = 'col c7';
-  col7el.innerHTML = '<div class="col-header">' + col7Data.title[currentLang] + '</div><div class="col7-top"></div><div class="col7-divider"></div><div class="col7-bot"></div>';
-  col7Data.dir.forEach(w => col7el.querySelector('.col7-top').appendChild(buildChip(w, 'dir', 'c7 chip-dir')));
-  col7Data.who.forEach(w => col7el.querySelector('.col7-bot').appendChild(buildChip(w, 'who', 'c7 chip-who')));
-  grid.appendChild(col7el);
 }
 
-function buildChip(item, type, extraCls='') {
+function buildChip(item, role, extraCls) {
   const chip = document.createElement('div');
   chip.className = 'chip';
-  if (extraCls) chip.classList.add(...extraCls.split(' ').filter(Boolean));
+  if (extraCls) chip.classList.add(extraCls);
   chip.textContent = item[currentLang];
-  chip.dataset.tc = item.tc;
-  chip.dataset.sc = item.sc;
-  chip.dataset.type = type;
-
-  if (currentSentence.some(s => s.tc === item.tc)) {
-    chip.classList.add('selected');
-  }
-
-  chip.addEventListener('click', () => addWord(item, type, chip));
-  chip.addEventListener('touchstart', onChipTouchStart, {passive:false});
+  chip.dataset.key = item.tc;
+  chip.dataset.role = role;
+  chip.addEventListener('click', () => addWord(item, role));
+  chip.addEventListener('touchstart', (e) => onChipTouchStart(e, item, role), {passive:false});
   return chip;
 }
 
-function addWord(item, type, sourceChip) {
-  if (sourceChip && sourceChip.classList.contains('selected')) return;
-  if (sourceChip) sourceChip.classList.add('selected');
-
-  currentSentence.push({ tc: item.tc, sc: item.sc, type: type });
+/* ---------- sentence building ---------- */
+function addWord(item, role) {
+  currentSentence.push({ tc:item.tc, sc:item.sc, role });
   renderDropZone();
-  document.getElementById('resultMsg').textContent = '';
+  clearPanels();
 }
 
 function removeChip(index) {
-  const removed = currentSentence.splice(index, 1)[0];
+  currentSentence.splice(index, 1);
   renderDropZone();
-  document.querySelectorAll('.chip').forEach(c => {
-    if (c.dataset.tc === removed.tc) c.classList.remove('selected');
-  });
-  document.getElementById('resultMsg').textContent = '';
+  clearPanels();
 }
 
 function renderDropZone() {
@@ -417,7 +459,7 @@ function renderDropZone() {
     const sc = document.createElement('div');
     sc.className = 'sentence-chip';
     sc.id = 'sc-' + idx;
-    sc.innerHTML = '<span>' + s[currentLang] + '</span><span class="remove-btn" onclick="removeChip(' + idx + ')">✕</span>';
+    sc.innerHTML = `<span>${s[currentLang]}</span><span class="remove-btn" onclick="removeChip(${idx})">✕</span>`;
     makeDraggable(sc, idx);
     dropZone.appendChild(sc);
   });
@@ -428,131 +470,288 @@ function resetAll() {
   isSpeaking = false;
   currentSentence = [];
   renderDropZone();
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
-  document.getElementById('resultMsg').textContent = '';
+  clearPanels();
 }
 
-// 自然連讀語音朗讀：僅在「叫人」和「禮貌用語」後面停頓，其他詞自然連貫朗讀
-async function readSentence() {
+function clearPanels() {
+  document.getElementById('meaningPanel').className = 'panel panel-meaning';
+  document.getElementById('resultPanel').className = 'panel';
+}
+
+/* ---------- structural rules (always apply) ---------- */
+function checkStructure(sentence) {
+  const T = STR[currentLang];
+  const suffixIdxs = [];
+  sentence.forEach((c,i)=>{ if (c.role==='politeSuffix') suffixIdxs.push(i); });
+  if (suffixIdxs.length && suffixIdxs[suffixIdxs.length-1] !== sentence.length-1) {
+    return { ok:false, msg:T.suffixNotLast };
+  }
+  const hasKeyi = sentence.some(c => c.role==='politeFront' && c.tc.startsWith('可以'));
+  const hasMa = sentence.some(c => c.role==='politeSuffix' && c.tc==='嗎？');
+  const hasHaoma = sentence.some(c => c.role==='politeSuffix' && c.tc==='好嗎？');
+  if (hasKeyi && hasHaoma) return { ok:false, msg:T.keyiNeedsMa };
+  if (hasKeyi && !hasMa) return { ok:false, msg:T.keyiMissingMa };
+  return { ok:true };
+}
+
+/* ---------- 把字句檢查 ---------- */
+function checkBaStructure(sentence) {
+  const T = STR[currentLang];
+  const baI = sentence.findIndex(c => c.role === 'ba');
+  if (baI === -1) return { ok:true };
+  const next = sentence[baI + 1];
+  if (!next || next.role !== 'item') {
+    return { ok:false, msg:T.baNeedsObject };
+  }
+  // 找到動詞位置（在「把」之後）
+  const verbI = sentence.findIndex((c, i) => i > baI && c.role === 'verb');
+  if (verbI === -1) return { ok:true }; // 還沒加動詞，不在此檢查
+  // 動詞後面必須有補語：方向、對象、地點
+  const afterVerb = sentence.slice(verbI + 1);
+  const hasComplement = afterVerb.some(c => c.role === 'dir' || c.role === 'target' || c.role === 'loc');
+  if (!hasComplement) {
+    return { ok:false, msg:T.baNoBareVerb };
+  }
+  return { ok:true };
+}
+
+/* ---------- free-mode basic logic check ---------- */
+function checkFreeStructure(sentence) {
+  const T = STR[currentLang];
+  const has = (role) => sentence.some(c => c.role === role);
+  if (!has('caller') || !has('item') || !has('verb')) {
+    return { ok:false, msg:T.freeNeedBasic };
+  }
+  const verbI = sentence.findIndex(c => c.role === 'verb');
+  const targetI = sentence.findIndex(c => c.role === 'target');
+  const dirI = sentence.findIndex(c => c.role === 'dir');
+  if (targetI !== -1 && targetI < verbI) {
+    return { ok:false, msg:T.freeTargetBeforeVerb };
+  }
+  if (dirI !== -1 && dirI < verbI) {
+    return { ok:false, msg:T.freeDirBeforeVerb };
+  }
+  return { ok:true };
+}
+
+/* ---------- meaning breakdown (always shown, both modes) ---------- */
+function parseMeaning(sentence) {
+  const T = STR[currentLang];
+  const idx = (role) => sentence.findIndex(c => c.role===role);
+  const itemI = idx('item'), verbI = idx('verb'), locI = idx('loc'), dirI = idx('dir'), targetI = idx('target'), baI = idx('ba');
+  if (itemI===-1 || verbI===-1) return null;
+
+  const item = sentence[itemI][currentLang], verb = sentence[verbI][currentLang];
+  const place = locI!==-1 ? sentence[locI][currentLang].replace(/^(去|到)/,'') : null;
+  const dir = dirI!==-1 ? sentence[dirI][currentLang] : '';
+
+  // 如果有「把」，優先顯示把字句語意
+  if (baI !== -1 && baI < itemI) {
+    if (targetI !== -1 && verbI < targetI) return T.meanTarget(item, verb, sentence[targetI][currentLang]);
+    if (dirI !== -1) return T.meanDir(item, verb, dir);
+    return T.meanPlain(item, verb);
+  }
+
+  if (locI!==-1) {
+    if (locI < verbI && verbI < itemI) return T.meanFetch(place, item, verb, dir);
+    if (itemI < verbI && (locI > verbI || locI > itemI)) return T.meanDeliver(item, verb, dir, place);
+    return T.meanConfusing;
+  }
+  if (targetI!==-1 && itemI < verbI && verbI < targetI) return T.meanTarget(item, verb, sentence[targetI][currentLang]);
+  if (dirI!==-1) return T.meanDir(item, verb, dir);
+  return T.meanPlain(item, verb);
+}
+
+/* ---------- scenario grading ---------- */
+function checkScenarioMatch(scenario, sentence) {
+  const T = STR[currentLang];
+  const positions = {};
+  const missing = [];
+  for (const role in scenario.need) {
+    const accept = scenario.need[role];
+    const foundIdx = sentence.findIndex(c => c.role===role && accept.includes(c.tc));
+    if (foundIdx === -1) missing.push(T.roleLabel[role] || role);
+    else positions[role] = foundIdx;
+  }
+  if (missing.length) return { ok:false, msg:T.missing(missing.join('、')) };
+
+  const hasPolite = sentence.some(c => c.role==='politeFront');
+  if (!hasPolite) return { ok:false, msg:T.needPolite };
+
+  for (const [a,b] of (scenario.order||[])) {
+    if (positions[a] > positions[b]) return { ok:false, msg:T[scenario.hintKey] };
+  }
+  return { ok:true, msg:T.scenarioOk };
+}
+
+/* ---------- main check button ---------- */
+function checkSentence() {
+  const T = STR[currentLang];
+  const meaningEl = document.getElementById('meaningPanel');
+  const resultEl = document.getElementById('resultPanel');
+
   if (!currentSentence.length) {
-    showMsg(currentLang === 'tc' ? '還沒有詞語喔！' : '还没有词语喔！', 'bad');
+    meaningEl.classList.remove('show');
+    resultEl.className = 'panel panel-bad show';
+    resultEl.textContent = T.empty;
     return;
   }
-  if (!('speechSynthesis' in window)) {
-    showMsg('此瀏覽器不支援語音朗讀', 'bad');
+
+  const meaning = parseMeaning(currentSentence);
+  if (meaning) { meaningEl.textContent = meaning; meaningEl.classList.add('show'); }
+  else meaningEl.classList.remove('show');
+
+  const structure = checkStructure(currentSentence);
+  if (!structure.ok) {
+    resultEl.className = 'panel panel-bad show';
+    resultEl.textContent = '✗ ' + structure.msg;
     return;
   }
+
+  const baCheck = checkBaStructure(currentSentence);
+  if (!baCheck.ok) {
+    resultEl.className = 'panel panel-bad show';
+    resultEl.textContent = '✗ ' + baCheck.msg;
+    return;
+  }
+
+  if (mode === 'scenario' && currentScenario) {
+    const result = checkScenarioMatch(currentScenario, currentSentence);
+    resultEl.className = 'panel ' + (result.ok ? 'panel-good' : 'panel-bad') + ' show';
+    resultEl.textContent = (result.ok ? '' : '✗ ') + result.msg;
+  } else {
+    const freeResult = checkFreeStructure(currentSentence);
+    resultEl.className = 'panel ' + (freeResult.ok ? 'panel-good' : 'panel-bad') + ' show';
+    resultEl.textContent = (freeResult.ok ? '' : '✗ ') + freeResult.msg;
+  }
+}
+
+/* ---------- speech (natural pause reading) ---------- */
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+async function readSentence() {
+  const T = STR[currentLang];
+  if (!currentSentence.length) { showResult(T.empty, 'bad'); return; }
+  if (!('speechSynthesis' in window)) { showResult('此瀏覽器不支援語音朗讀', 'bad'); return; }
 
   window.speechSynthesis.cancel();
   isSpeaking = true;
-
   const fullSentence = currentSentence.map(c => c[currentLang]).join('');
-  showMsg('✓ ' + fullSentence, 'good');
+  showResult('✓ ' + fullSentence, 'good');
 
   const voices = window.speechSynthesis.getVoices();
   const langTag = currentLang === 'tc' ? 'zh-TW' : 'zh-CN';
   const voice = voices.find(v => v.lang.replace('_','-').startsWith(langTag)) || voices.find(v => v.lang.startsWith('zh')) || null;
 
-  // 分段：將句子切分成自然意群。叫人與禮貌用語各自成段並停頓，其餘詞群合成連續文字一次性自然連讀
   const segments = [];
-  let currentGroup = null;
-
+  let group = null;
   for (let i = 0; i < currentSentence.length; i++) {
     const item = currentSentence[i];
-    const isSpecial = (item.type === 'who' || item.type === 'polite');
-
+    const isSpecial = (item.role === 'caller' || item.role === 'politeFront' || item.role === 'politeSuffix');
     if (isSpecial) {
-      if (currentGroup) {
-        segments.push(currentGroup);
-        currentGroup = null;
-      }
-      segments.push({
-        text: item[currentLang],
-        indices: [i],
-        pauseAfter: 700
-      });
+      if (group) { segments.push(group); group = null; }
+      segments.push({ text:item[currentLang], indices:[i], pauseAfter:700 });
     } else {
-      if (!currentGroup) {
-        currentGroup = {
-          text: item[currentLang],
-          indices: [i],
-          pauseAfter: 0
-        };
-      } else {
-        currentGroup.text += item[currentLang];
-        currentGroup.indices.push(i);
-      }
+      if (!group) group = { text:item[currentLang], indices:[i], pauseAfter:0 };
+      else { group.text += item[currentLang]; group.indices.push(i); }
     }
   }
-  if (currentGroup) segments.push(currentGroup);
+  if (group) segments.push(group);
 
   for (let s = 0; s < segments.length; s++) {
     if (!isSpeaking) break;
     const seg = segments[s];
-
-    seg.indices.forEach(idx => {
-      const el = document.getElementById('sc-' + idx);
-      if (el) el.classList.add('speaking');
-    });
-
+    // 處理「還」在「把」字句中的讀音：改寫 TTS 文字為「環」
+    if (seg.text.includes('還') && currentSentence.some(c => c.role === 'ba')) {
+      seg.text = seg.text.replace(/還/g, '環');
+    }
+    seg.indices.forEach(idx => { const el = document.getElementById('sc-'+idx); if (el) el.classList.add('speaking'); });
     await new Promise(resolve => {
       const utt = new SpeechSynthesisUtterance(seg.text);
-      utt.lang = langTag;
-      if (voice) utt.voice = voice;
-      utt.rate = 0.65;
-      utt.onend = () => resolve();
-      utt.onerror = () => resolve();
+      utt.lang = langTag; if (voice) utt.voice = voice; utt.rate = 0.65;
+      utt.onend = resolve; utt.onerror = resolve;
       window.speechSynthesis.speak(utt);
     });
-
-    seg.indices.forEach(idx => {
-      const el = document.getElementById('sc-' + idx);
-      if (el) el.classList.remove('speaking');
-    });
-
+    seg.indices.forEach(idx => { const el = document.getElementById('sc-'+idx); if (el) el.classList.remove('speaking'); });
     if (!isSpeaking) break;
-    if (seg.pauseAfter > 0 && s < segments.length - 1) {
-      await new Promise(r => setTimeout(r, seg.pauseAfter));
-    }
+    if (seg.pauseAfter > 0 && s < segments.length-1) await new Promise(r => setTimeout(r, seg.pauseAfter));
   }
-
   isSpeaking = false;
 }
 
-function showMsg(txt, cls) {
-  const el = document.getElementById('resultMsg');
-  el.className = 'result-msg ' + cls;
+function showResult(txt, cls) {
+  const el = document.getElementById('resultPanel');
+  el.className = 'panel panel-' + cls + ' show';
   el.textContent = txt;
 }
 
-function setLang(lang) {
-  currentLang = lang;
-  document.getElementById('btnTc').classList.toggle('active', lang === 'tc');
-  document.getElementById('btnSc').classList.toggle('active', lang === 'sc');
+/* ---------- mode / scenario / language switching ---------- */
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeFreeBtn').classList.toggle('active', m==='free');
+  document.getElementById('modeScenarioBtn').classList.toggle('active', m==='scenario');
+  document.getElementById('scenarioBanner').classList.toggle('show', m==='scenario');
+  resetAll();
+  if (m === 'scenario') drawScenario();
+}
 
-  document.getElementById('appTitle').textContent = (lang === 'tc' ? '公司指令和禮貌請求' : '公司指令和礼貌请求');
-  document.getElementById('fWho').textContent = '叫人';
-  document.getElementById('fPolite1').textContent = (lang === 'tc' ? '禮貌用語' : '礼貌用语');
-  document.getElementById('fItem').textContent = (lang === 'tc' ? '東西' : '东西');
-  document.getElementById('fPolite2').textContent = (lang === 'tc' ? '禮貌用語' : '礼貌用语');
-  document.getElementById('fNote').textContent = (lang === 'tc' ? '動作詞組注意時間順序！' : '动作词组注意时间顺序！');
-  document.getElementById('fDir').textContent = (lang === 'tc' ? '方向：來／去／上來／下去' : '方向：来／去／上来／下去');
-  document.getElementById('fTarget').textContent = (lang === 'tc' ? '給誰' : '给谁');
-  document.getElementById('btnReset').textContent = '🔄 重置';
-  document.getElementById('btnRead').textContent = (lang === 'tc' ? '📢 唸出來' : '📢 念出来');
-  document.getElementById('footerText').textContent = (lang === 'tc' ? 'Shelleytaiwan 製作2026' : 'Shelleytaiwan 制作2026');
+function drawScenario() {
+  let next;
+  do { next = scenarios[Math.floor(Math.random()*scenarios.length)]; }
+  while (scenarios.length > 1 && next === currentScenario);
+  currentScenario = next;
+  renderScenarioText();
+  resetAll();
+}
 
+function renderScenarioText() {
+  if (!currentScenario) return;
+  document.getElementById('scenarioText').innerHTML = '📋 ' + currentScenario[promptLang];
+}
+
+function setPromptLang(l) {
+  promptLang = l;
+  document.getElementById('langEnBtn').classList.toggle('active', l==='en');
+  document.getElementById('langJaBtn').classList.toggle('active', l==='ja');
+  renderScenarioText();
+}
+
+function setLang(l) {
+  currentLang = l;
+  document.getElementById('btnTc').classList.toggle('active', l==='tc');
+  document.getElementById('btnSc').classList.toggle('active', l==='sc');
+  const T = STR[l];
+  document.getElementById('appTitle').textContent = T.title;
+  document.getElementById('subText').textContent = T.sub;
+  document.getElementById('modeFreeBtn').textContent = T.modeFree;
+  document.getElementById('modeScenarioBtn').textContent = T.modeScenario;
+  document.getElementById('fWho').textContent = T.fWho;
+  document.getElementById('fPolite1').textContent = T.fPolite;
+  document.getElementById('fItem').textContent = T.fItem;
+  document.getElementById('fv1').textContent = T.fv1;
+  document.getElementById('fv2').textContent = T.fv2;
+  document.getElementById('fv3').textContent = T.fv3;
+  document.getElementById('fNote').textContent = T.fNote;
+  document.getElementById('fTarget').textContent = T.fTarget;
+  document.getElementById('fSuffix').textContent = T.fSuffix;
+  document.getElementById('btnReset').textContent = T.btnReset;
+  document.getElementById('btnRead').textContent = T.btnRead;
+  document.getElementById('btnCheck').textContent = T.btnCheck;
+  document.getElementById('footerText').textContent = T.footer;
   renderGrid();
   renderDropZone();
+  clearPanels();
 }
 
 function toggleFontSize() {
   document.body.classList.toggle('font-xl');
   const isXl = document.body.classList.contains('font-xl');
-  document.getElementById('btnFontToggle').textContent = isXl ? '標準大字' : '特大字';
+  document.getElementById('btnFontToggle').textContent = isXl ? (currentLang==='tc'?'標準大字':'标准大字') : '特大字';
 }
 
-// Mobile touch drag
+/* ---------- drag reordering (touch) ---------- */
 let touchDragEl=null, touchOffX=0, touchOffY=0, touchPlaceholder=null;
 function makeDraggable(el, idx) {
   el.addEventListener('touchstart', (e) => {
@@ -561,87 +760,72 @@ function makeDraggable(el, idx) {
     const t = e.touches[0];
     touchDragEl = el;
     const rect = touchDragEl.getBoundingClientRect();
-    touchOffX = t.clientX - rect.left;
-    touchOffY = t.clientY - rect.top;
+    touchOffX = t.clientX - rect.left; touchOffY = t.clientY - rect.top;
     touchPlaceholder = document.createElement('div');
-    touchPlaceholder.style.cssText = 'width:' + rect.width + 'px;height:' + rect.height + 'px;border-radius:9px;background:var(--teal-light);border:2px dashed var(--teal-border);flex-shrink:0;';
+    touchPlaceholder.style.cssText = `width:${rect.width}px;height:${rect.height}px;border-radius:9px;background:var(--teal-light);border:2px dashed var(--teal-border);flex-shrink:0;`;
     touchDragEl.parentNode.insertBefore(touchPlaceholder, touchDragEl);
     ghost.textContent = touchDragEl.querySelector('span').textContent;
     ghost.style.display = 'block';
-    ghost.style.left = (t.clientX - touchOffX) + 'px';
-    ghost.style.top = (t.clientY - touchOffY) + 'px';
+    ghost.style.left = (t.clientX-touchOffX)+'px'; ghost.style.top = (t.clientY-touchOffY)+'px';
     document.addEventListener('touchmove', onSentenceTouchMove, {passive:false});
     document.addEventListener('touchend', onSentenceTouchEnd);
   }, {passive:false});
 }
-
 function onSentenceTouchMove(e) {
   e.preventDefault();
   const t = e.touches[0];
-  ghost.style.left = (t.clientX - touchOffX) + 'px';
-  ghost.style.top = (t.clientY - touchOffY) + 'px';
-  const chips = Array.from(dropZone.querySelectorAll('.sentence-chip')).filter(c => c !== touchDragEl);
+  ghost.style.left = (t.clientX-touchOffX)+'px'; ghost.style.top = (t.clientY-touchOffY)+'px';
+  const chips = Array.from(dropZone.querySelectorAll('.sentence-chip')).filter(c=>c!==touchDragEl);
   let inserted = false;
   for (const chip of chips) {
     const r = chip.getBoundingClientRect();
-    if (t.clientX < r.left + r.width / 2) {
-      dropZone.insertBefore(touchPlaceholder, chip);
-      inserted = true;
-      break;
-    }
+    if (t.clientX < r.left + r.width/2) { dropZone.insertBefore(touchPlaceholder, chip); inserted = true; break; }
   }
   if (!inserted) dropZone.appendChild(touchPlaceholder);
 }
-
 function onSentenceTouchEnd() {
   ghost.style.display = 'none';
   if (touchPlaceholder && touchDragEl) {
-    touchPlaceholder.parentNode.insertBefore(touchDragEl, touchPlaceholder);
-    touchPlaceholder.remove();
+    touchPlaceholder.parentNode.insertBefore(touchDragEl, touchPlaceholder); touchPlaceholder.remove();
   }
+  const order = Array.from(dropZone.querySelectorAll('.sentence-chip')).map(el => parseInt(el.id.replace('sc-',''),10));
+  currentSentence = order.map(i => currentSentence[i]);
+  renderDropZone();
   touchDragEl = null; touchPlaceholder = null;
   document.removeEventListener('touchmove', onSentenceTouchMove);
   document.removeEventListener('touchend', onSentenceTouchEnd);
+  clearPanels();
 }
 
-let chipDragEl=null, chipItem=null, chipType=null;
-function onChipTouchStart(e) {
-  const chip = e.currentTarget;
-  if (chip.classList.contains('selected')) return;
+/* ---------- drag from word bank (touch) ---------- */
+let chipDragItem=null, chipDragRole=null;
+function onChipTouchStart(e, item, role) {
   e.preventDefault();
-  chipItem = { tc: chip.dataset.tc, sc: chip.dataset.sc };
-  chipType = chip.dataset.type;
-  chipDragEl = chip;
+  chipDragItem = item; chipDragRole = role;
   const t = e.touches[0];
-  ghost.textContent = chipItem[currentLang];
-  ghost.style.display = 'block';
-  ghost.style.left = (t.clientX - 25) + 'px';
-  ghost.style.top = (t.clientY - 25) + 'px';
-  document.addEventListener('touchmove', onChipTouchMove, {passive:false});
-  document.addEventListener('touchend', onChipTouchEnd);
+  ghost.textContent = item[currentLang]; ghost.style.display = 'block';
+  ghost.style.left = (t.clientX-25)+'px'; ghost.style.top = (t.clientY-25)+'px';
+  document.addEventListener('touchmove', onBankTouchMove, {passive:false});
+  document.addEventListener('touchend', onBankTouchEnd);
 }
-function onChipTouchMove(e) {
+function onBankTouchMove(e) {
   e.preventDefault();
   const t = e.touches[0];
-  ghost.style.left = (t.clientX - 25) + 'px';
-  ghost.style.top = (t.clientY - 25) + 'px';
+  ghost.style.left = (t.clientX-25)+'px'; ghost.style.top = (t.clientY-25)+'px';
   const r = dropZone.getBoundingClientRect();
-  dropZone.classList.toggle('drag-over', t.clientX > r.left && t.clientX < r.right && t.clientY > r.top && t.clientY < r.bottom);
+  dropZone.classList.toggle('drag-over', t.clientX>r.left && t.clientX<r.right && t.clientY>r.top && t.clientY<r.bottom);
 }
-function onChipTouchEnd(e) {
-  ghost.style.display = 'none';
-  dropZone.classList.remove('drag-over');
+function onBankTouchEnd(e) {
+  ghost.style.display = 'none'; dropZone.classList.remove('drag-over');
   const t = e.changedTouches[0];
   const r = dropZone.getBoundingClientRect();
-  if (t.clientX > r.left && t.clientX < r.right && t.clientY > r.top && t.clientY < r.bottom) {
-    addWord(chipItem, chipType, chipDragEl);
-  }
-  chipDragEl = null; chipItem = null;
-  document.removeEventListener('touchmove', onChipTouchMove);
-  document.removeEventListener('touchend', onChipTouchEnd);
+  if (t.clientX>r.left && t.clientX<r.right && t.clientY>r.top && t.clientY<r.bottom) addWord(chipDragItem, chipDragRole);
+  chipDragItem=null; chipDragRole=null;
+  document.removeEventListener('touchmove', onBankTouchMove);
+  document.removeEventListener('touchend', onBankTouchEnd);
 }
 
-// Initial render
+/* ---------- init ---------- */
 renderGrid();
 </script>
 </body>
