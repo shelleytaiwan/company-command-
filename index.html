@@ -36,8 +36,10 @@
   /* scenario banner */
   .scenario-banner { background:var(--teal-light); border-left:5px solid var(--teal); border-radius:12px; padding:14px 16px; display:none; gap:12px; align-items:center; justify-content:space-between; box-shadow:0 2px 6px rgba(0,0,0,0.06); margin-bottom:14px; }
   .scenario-banner.show { display:flex; flex-wrap:wrap; }
-  .scenario-text { color:var(--teal-dark); font-weight:800; font-size:clamp(13.5px,2vw,16px); line-height:1.7; flex:1 1 340px; }
+  .scenario-text { color:var(--teal-dark); font-weight:800; font-size:clamp(16px,2.6vw,20px); line-height:1.7; flex:1 1 340px; }
   .scenario-controls { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+  .btn-scn-speak { border:2px solid var(--teal); background:var(--teal); color:white; font-family:inherit; font-weight:800; font-size:clamp(12px,1.8vw,14px); padding:8px 14px; border-radius:8px; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+  .btn-scn-speak.playing { background:#FEF3C7; color:var(--amber-dark); border-color:var(--amber); }
   .btn-redraw { border:2px solid var(--teal); background:white; color:var(--teal-dark); font-family:inherit; font-weight:800; font-size:clamp(12px,1.8vw,14px); padding:8px 14px; border-radius:8px; cursor:pointer; white-space:nowrap; flex-shrink:0; }
   .btn-redraw:active { transform:scale(0.97); }
 
@@ -100,7 +102,7 @@
   body.font-xl .col-header { font-size:19px; }
   body.font-xl .sentence-chip { font-size:26px; padding:12px 18px; }
   body.font-xl .panel { font-size:17px; }
-  body.font-xl .scenario-text { font-size:18px; }
+  body.font-xl .scenario-text { font-size:23px; }
 
   /* Formula bar */
   .formula-section { background:white; border-radius:12px; padding:14px clamp(10px,2.5vw,18px); box-shadow:0 2px 8px rgba(0,0,0,0.06); margin-bottom:14px; width:100%; border:1.5px solid var(--border); overflow-x:auto; }
@@ -175,9 +177,12 @@
       <button class="lang-btn" id="langEnBtn" onclick="setPromptLang('en')">EN</button>
       <button class="lang-btn active" id="langJaBtn" onclick="setPromptLang('ja')">日本語</button>
     </div>
+    <button class="btn-scn-speak" id="btnScnSpeak" onclick="speakScenario()">🔊 念題目</button>
     <button class="btn-redraw" onclick="drawScenario()">🎲 換一題</button>
   </div>
 </div>
+
+<div id="voiceWarn" style="display:none;background:#FEF3C7;border:2px solid #F59E0B;color:#92400E;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:700;font-size:14px;line-height:1.6;">⚠️ 找不到「Google 日本語」語音。請用 Chrome 瀏覽器開啟（需連網），再按「🔊 念題目」。</div>
 
 <div class="grid" id="wordGrid"></div>
 
@@ -705,6 +710,43 @@ function drawScenario() {
   currentScenario = next;
   renderScenarioText();
   resetAll();
+  speakScenario();
+}
+
+/* ---------- read scenario prompt aloud (ja: 只用 Google 日本語 / en: Google US English) ---------- */
+function pickVoice(l) {
+  const vs = window.speechSynthesis.getVoices();
+  if (l === 'ja') {
+    return vs.find(v => /google\s*(日本語|japanese)/i.test(v.name)) ||
+           vs.find(v => /^google/i.test(v.name) && v.lang.replace('_','-').toLowerCase().startsWith('ja')) || null;
+  }
+  return vs.find(v => /google us english/i.test(v.name)) ||
+         vs.find(v => v.lang.replace('_','-').toLowerCase() === 'en-us') || null;
+}
+function speakScenario() {
+  if (!currentScenario || !('speechSynthesis' in window)) return;
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  isSpeaking = false;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = currentScenario[promptLang];
+  const text = tmp.textContent;
+  const voice = pickVoice(promptLang);
+  const warn = document.getElementById('voiceWarn');
+  if (warn) warn.style.display = (promptLang === 'ja' && !voice) ? 'block' : 'none';
+  if (promptLang === 'ja' && !voice) return;   // 沒有 Google 日本語就不念，避免念錯
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = promptLang === 'ja' ? 'ja-JP' : 'en-US';
+  if (voice) utt.voice = voice;
+  utt.rate = 0.95;
+  const btn = document.getElementById('btnScnSpeak');
+  btn.classList.add('playing');
+  utt.onend = utt.onerror = () => btn.classList.remove('playing');
+  setTimeout(() => synth.speak(utt), 50);
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.addEventListener('voiceschanged', () => window.speechSynthesis.getVoices());
 }
 
 function renderScenarioText() {
@@ -717,6 +759,7 @@ function setPromptLang(l) {
   document.getElementById('langEnBtn').classList.toggle('active', l==='en');
   document.getElementById('langJaBtn').classList.toggle('active', l==='ja');
   renderScenarioText();
+  speakScenario();
 }
 
 function setLang(l) {
