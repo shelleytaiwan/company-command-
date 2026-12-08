@@ -182,7 +182,7 @@
   </div>
 </div>
 
-<div id="voiceWarn" style="display:none;background:#FEF3C7;border:2px solid #F59E0B;color:#92400E;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:700;font-size:14px;line-height:1.6;">⚠️ 找不到「Google 日本語」語音。請用 Chrome 瀏覽器開啟（需連網），再按「🔊 念題目」。</div>
+<div id="voiceWarn" style="display:none;background:#FEF3C7;border:2px solid #F59E0B;color:#92400E;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:700;font-size:14px;line-height:1.6;">⚠️ 這台裝置沒有日語語音。iPad 請到「設定 → 輔助使用 → 語音內容 → 聲音 → 日文」下載語音；電腦請用 Chrome 開啟。</div>
 
 <div class="grid" id="wordGrid"></div>
 
@@ -713,15 +713,20 @@ function drawScenario() {
   speakScenario();
 }
 
-/* ---------- read scenario prompt aloud (ja: 只用 Google 日本語 / en: Google US English) ---------- */
+/* ---------- read scenario prompt aloud (ja: Google 日本語優先，其次系統日語語音 / en: Google US English 優先) ---------- */
 function pickVoice(l) {
   const vs = window.speechSynthesis.getVoices();
+  const norm = v => v.lang.replace('_','-').toLowerCase();
   if (l === 'ja') {
-    return vs.find(v => /google\s*(日本語|japanese)/i.test(v.name)) ||
-           vs.find(v => /^google/i.test(v.name) && v.lang.replace('_','-').toLowerCase().startsWith('ja')) || null;
+    const ja = vs.filter(v => norm(v).startsWith('ja'));
+    return ja.find(v => /google\s*(日本語|japanese)/i.test(v.name)) ||
+           ja.find(v => /kyoko|otoya|hattori|o-ren|siri/i.test(v.name)) ||   // iPad / Mac 內建日語
+           ja.find(v => v.localService) ||
+           ja[0] || null;
   }
-  return vs.find(v => /google us english/i.test(v.name)) ||
-         vs.find(v => v.lang.replace('_','-').toLowerCase() === 'en-us') || null;
+  const en = vs.filter(v => norm(v).startsWith('en'));
+  return en.find(v => /google us english/i.test(v.name)) ||
+         en.find(v => norm(v) === 'en-us') || en[0] || null;
 }
 function speakScenario() {
   if (!currentScenario || !('speechSynthesis' in window)) return;
@@ -733,8 +738,7 @@ function speakScenario() {
   const text = tmp.textContent;
   const voice = pickVoice(promptLang);
   const warn = document.getElementById('voiceWarn');
-  if (warn) warn.style.display = (promptLang === 'ja' && !voice) ? 'block' : 'none';
-  if (promptLang === 'ja' && !voice) return;   // 沒有 Google 日本語就不念，避免念錯
+  if (warn) warn.style.display = (promptLang === 'ja' && !voice) ? 'block' : 'none';  // 只有完全沒有日語語音才提醒
   const utt = new SpeechSynthesisUtterance(text);
   utt.lang = promptLang === 'ja' ? 'ja-JP' : 'en-US';
   if (voice) utt.voice = voice;
@@ -742,7 +746,8 @@ function speakScenario() {
   const btn = document.getElementById('btnScnSpeak');
   btn.classList.add('playing');
   utt.onend = utt.onerror = () => btn.classList.remove('playing');
-  setTimeout(() => synth.speak(utt), 50);
+  if (synth.speaking || synth.pending) setTimeout(() => synth.speak(utt), 80);
+  else synth.speak(utt);   // iPad 需在點擊當下直接呼叫
 }
 if ('speechSynthesis' in window) {
   window.speechSynthesis.getVoices();
